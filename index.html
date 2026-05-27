@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebel's Resources – LaGuardia Community College</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #003366;
+  --red: #C8102E;
+  --red-dark: #a00d24;
+  --gray-bg: #f5f5f5;
+  --gray-border: #ddd;
+  --gray-text: #555;
+  --white: #fff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Sans 3', 'Segoe UI', sans-serif; background: var(--white); color: #333; }
+
+/* ── Header Bar ── */
+.site-header {
+  background: var(--navy);
+  padding: 14px 30px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.site-header .logo-text {
+  color: var(--white);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.site-header .logo-text span { font-weight: 400; opacity: 0.8; }
+
+/* ── Breadcrumb ── */
+.breadcrumb {
+  padding: 10px 30px;
+  font-size: 13px;
+  color: var(--gray-text);
+  background: var(--gray-bg);
+  border-bottom: 1px solid var(--gray-border);
+}
+.breadcrumb a { color: var(--navy); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* ── Banner Image Area ── */
+.banner {
+  height: 180px;
+  background: linear-gradient(135deg, var(--navy) 0%, #004a8f 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(200,16,46,0.15);
+}
+.banner::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -30px;
+  width: 250px; height: 250px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+.banner h1 {
+  color: var(--white);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  z-index: 1;
+}
+
+/* ── Search Bar ── */
+.search-section {
+  background: var(--white);
+  padding: 18px 30px;
+  border-bottom: 1px solid var(--gray-border);
+}
+.search-wrap {
+  max-width: 600px;
+  position: relative;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 11px 16px 11px 42px;
+  font-size: 15px;
+  border: 2px solid var(--gray-border);
+  border-radius: 6px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: var(--navy); }
+.search-wrap input::placeholder { color: #999; }
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+}
+
+/* ── Category Tabs (styled like the red banners) ── */
+.cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-border);
+  padding: 0 20px;
+}
+.cat-tab {
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  color: var(--gray-text);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.cat-tab:hover { color: var(--navy); }
+.cat-tab.active {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+/* ── Main content ── */
+.main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 30px 60px;
+}
+.result-count {
+  font-size: 13px;
+  color: var(--gray-text);
+  margin-bottom: 12px;
+}
+
+/* ── Resource Items ── */
+.res-item {
+  background: var(--white);
+  border: 1px solid var(--gray-border);
+  border-left: 4px solid var(--red);
+  border-radius: 4px;
+  margin-bottom: 8px;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.res-item:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.res-item.open {
+  border-left-color: var(--navy);
+}
+.res-header {
+  padding: 14px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  user-select: none;
+}
+.res-header:hover { background: #fafafa; }
+.cat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.res-info { flex: 1; min-width: 0; }
+.res-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.3;
+}
+.res-oneliner {
+  font-size: 13px;
+  color: var(--gray-text);
+  margin-top: 3px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.chevron {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: #bbb;
+  transition: transform 0.2s;
+  margin-top: 3px;
+}
+.res-item.open .chevron { transform: rotate(180deg); color: var(--navy); }
+
+/* ── Expanded Body ── */
+.res-body {
+  display: none;
+  padding: 0 18px 16px 42px;
+}
+.res-item.open .res-body { display: block; }
+
+.res-section {
+  margin-bottom: 14px;
+}
+.res-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--red);
+  margin-bottom: 4px;
+}
+.res-section-text {
+  font-size: 14px;
+  color: #444;
+  line-height: 1.6;
+}
+
+/* Contact bar */
+.contact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-border);
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: #444;
+}
+.contact-pill svg { flex-shrink: 0; color: var(--navy); }
+.contact-pill a { color: var(--navy); text-decoration: none; }
+.contact-pill a:hover { text-decoration: underline; }
+
+/* Visit link */
+.visit-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.visit-link:hover { border-bottom-color: var(--red); }
+
+/* Reason pills */
+.reason-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.reason-pill {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 3px;
+  background: #e9eef4;
+  color: var(--navy);
+}
+
+/* ── Header contact mini-pills (always visible) ── */
+.header-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.hc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #666;
+}
+.hc-pill svg { flex-shrink: 0; color: #999; }
+.hc-pill a { color: var(--navy); text-decoration: none; }
+.hc-pill a:hover { text-decoration: underline; }
+.hc-sep { color: #ccc; font-size: 12px; }
+
+/* ── Category group headers (All mode) ── */
+.cat-group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 10px;
+  padding: 0;
+}
+.cat-group-header:first-child { margin-top: 0; }
+.cat-group-bar {
+  width: 5px;
+  height: 28px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.cat-group-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #333;
+  letter-spacing: 0.2px;
+}
+.cat-group-count {
+  font-size: 12px;
+  color: #999;
+  font-weight: 400;
+  margin-left: 2px;
+}
+
+/* ── No results ── */
+.no-results {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--gray-text);
+  font-size: 15px;
+}
+
+/* ── "I Need Help" Section ── */
+.needs-section {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-border);
+  padding: 20px 30px;
+}
+.needs-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+.needs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.need-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1.5px solid var(--gray-border);
+  background: var(--white);
+  font-size: 14px;
+  font-family: inherit;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+.need-btn:hover {
+  border-color: var(--navy);
+  background: #f0f4f8;
+}
+.need-btn.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
+.need-btn svg { flex-shrink: 0; }
+.need-btn.active svg { stroke: var(--white); }
+
+/* Active filter banner */
+.filter-banner {
+  display: none;
+  background: #fef9e7;
+  border-bottom: 1px solid #f0e5b8;
+  padding: 10px 30px;
+  font-size: 14px;
+  color: #6b5900;
+  align-items: center;
+  gap: 10px;
+}
+.filter-banner.visible { display: flex; }
+.filter-banner strong { color: var(--navy); }
+.clear-filter-btn {
+  margin-left: auto;
+  padding: 4px 14px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background: var(--white);
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--red);
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.clear-filter-btn:hover { background: var(--red); color: var(--white); border-color: var(--red); }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .cat-tabs { padding: 0 10px; overflow-x: auto; flex-wrap: nowrap; }
+  .cat-tab { font-size: 13px; padding: 10px 12px; }
+  .main { padding: 16px 14px 40px; }
+  .banner h1 { font-size: 24px; }
+  .search-section { padding: 14px; }
+  .needs-section { padding: 14px; }
+  .need-btn { font-size: 13px; padding: 8px 12px; }
+  .filter-banner { padding: 10px 14px; font-size: 13px; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- Site Header -->
+<div class="site-header">
+  <div class="logo-text">LaGuardia Community College <span>| CUNY</span></div>
+</div>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb">
+  <a href="#">Home</a> &rsaquo; <a href="#">Students</a> &rsaquo; Rebel's Resources
+</div>
+
+<!-- Banner -->
+<div class="banner">
+  <h1>Rebel's Resources</h1>
+</div>
+
+<!-- Search -->
+<div class="search-section">
+  <div class="search-wrap">
+    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by office name, service, or keyword..." />
+  </div>
+</div>
+
+<!-- "I Need Help" Section -->
+<div class="needs-section" id="needsSection">
+  <div class="needs-title">What do you need help with?</div>
+  <div class="needs-grid" id="needsGrid">
+    <button class="need-btn" data-need="paying">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BA7517" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+      I need help paying for school
+    </button>
+    <button class="need-btn" data-need="emergency">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      I need emergency financial assistance
+    </button>
+    <button class="need-btn" data-need="basics">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      I need help with food, housing, or public benefits
+    </button>
+    <button class="need-btn" data-need="struggling">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003366" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      I'm struggling in a class
+    </button>
+    <button class="need-btn" data-need="stressed">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      I'm stressed or need someone to talk to
+    </button>
+    <button class="need-btn" data-need="career">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#534AB7" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3h-8l-2 4h12z"/></svg>
+      I want a job or internship
+    </button>
+    <button class="need-btn" data-need="advising">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003366" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      I need help with advising and registration
+    </button>
+  </div>
+</div>
+
+<!-- Active Filter Banner -->
+<div class="filter-banner" id="filterBanner">
+  <span>Showing resources for: <strong id="filterLabel"></strong></span>
+  <button class="clear-filter-btn" id="clearFilter">✕ Show all resources</button>
+</div>
+
+<!-- Category Tabs -->
+<div class="cat-tabs" id="catTabs"></div>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="result-count" id="resultCount"></div>
+  <div id="resourceList"></div>
+</div>
+
+<script>
+// ── Data: merged from spreadsheet + contact info ──
+var resources = [
+  // ═══ ADVISING ═══
+  { cat: "Advising", name: "Student Advising Services", oneliner: "Academic planning, course selection, degree maps, and major guidance for all students.", services: "Help with choosing courses, understanding degree requirements, planning your path to graduation, and changing majors.", eligibility: "All students", reasons: [], email: "", location: "B-102", phone: "718-482-6070" },
+  { cat: "Advising", name: "ASAP", oneliner: "Comprehensive support program to help eligible students graduate on time.", services: "Intensive advising, tutoring, career services, MetroCards, and textbook assistance to remove barriers and accelerate graduation.", eligibility: "Varies by program criteria", reasons: [], email: "ASAPrecruitment@lagcc.cuny.edu", location: "B-A22", phone: "718-482-5921" },
+  { cat: "Advising", name: "College Discovery", oneliner: "Academic and financial support for students who meet income and academic criteria.", services: "Advising, tutoring, counseling, and financial assistance for eligible students.", eligibility: "Students meeting income and academic criteria", reasons: [], email: "college_discovery@lagcc.cuny.edu", location: "B-236", phone: "718-482-5270" },
+  { cat: "Advising", name: "International Student Services", oneliner: "Visa guidance, enrollment support, and resources for international students.", services: "Immigration advising, visa status maintenance, enrollment support, and connection to campus resources.", eligibility: "International students (F-1 visa holders)", reasons: [], email: "fsinformation@lagcc.cuny.edu", location: "C-258", phone: "718-482-5145" },
+  { cat: "Advising", name: "Veterans Services", oneliner: "Support for veterans, reservists, military personnel, and their families.", services: "Enrollment support, campus resources, benefits guidance, and community for veterans, reservists, military personnel, and their families.", eligibility: "Veterans, reservists, military personnel, and families", reasons: [], email: "veteransresourcecenter@lagcc.cuny.edu", location: "C-371", phone: "718-482-5387" },
+  { cat: "Advising", name: "Peer Advisor Academy", oneliner: "Trained peer advisors who help students navigate campus.", services: "Peer-to-peer advising to help students navigate campus resources, registration, and college life.", eligibility: "All students", reasons: [], email: "", location: "", phone: "" },
+
+  // ═══ OTHER ADVISING & SUPPORT PROGRAMS ═══
+  { cat: "Other Advising & Support", name: "Black Male Empowerment Cooperative (BMEC)", oneliner: "Mentorship, workshops on stress, finances, identity, career readiness, and leadership.", services: "Provides support through mentorship — mentors check in on students personally, academically, and socially, then connect them to campus support services. Holds socioemotional workshops on stress, finances, identity, career readiness, and leadership. Teaches students how to advocate for themselves.", eligibility: "All students", reasons: ["Workshops on succeeding in school", "Mentorship for classes or major changes", "Discussing personal or academic challenges"], email: "BMEC@lagcc.cuny.edu", location: "M-114", phone: "718-730-7610" },
+  { cat: "Other Advising & Support", name: "CREAR Futuros", oneliner: "Peer mentoring for Latinx students — campus navigation, community, and leadership.", services: "Peer-mentoring program supporting Latinx students' college access, retention, leadership development, and degree completion. Focuses on the whole student — personal growth and leadership alongside academic persistence.", eligibility: "Centered on Latinx students; open events for all", reasons: ["Peer-to-peer mentorship", "Help navigating campus", "Community and belonging"], email: "", location: "", phone: "" },
+  { cat: "Other Advising & Support", name: "CLIP (CUNY Language Immersion Program)", oneliner: "Helps admitted ESL students improve English reading, writing, listening, and speaking.", services: "Intensive English language preparation for students whose first language is not English. Students must take an assessment to determine eligibility. Assistance with financial aid and scholarship applications while enrolled.", eligibility: "Admitted ESL students (not beginner English learners — beginners are referred to ESOL)", reasons: ["Improve English before starting major courses", "Financial aid assistance while enrolled", "Career path and major exploration"], email: "clip@lagcc.cuny.edu", location: "C-224", phone: "718-482-5966", other: "CLIP is not covered by financial aid." },
+  { cat: "Other Advising & Support", name: "CUNY EDGE", oneliner: "Advising, career readiness, and HRA compliance for students on cash assistance.", services: "Balances academic advising and personal support with career/employment readiness, leadership development, and community engagement while maintaining HRA compliance. Three components: Individualized Academic and Career Advisement, HRA Compliance and Case Management, and Personal/Professional Growth Workshops.", eligibility: "Students receiving HRA cash assistance", reasons: ["Holistic advising and support", "Career readiness and jobs", "Financial and incentive assistance"], email: "", location: "MB-13", phone: "718-482-5479", other: "EDGE students can also participate in ASAP & College Discovery. Manages the HRA Fellowship Program with paid on-campus work." },
+  { cat: "Other Advising & Support", name: "CUNY Start / Math Start", oneliner: "Intensive, low-cost prep for English and math proficiency before credit courses.", services: "CUNY Start: 18-week program to increase English and math proficiency. Math Start: 8-18 week math preparation. Individual advisement, weekly seminars, student-centered instruction, and a pathway to ASAP.", eligibility: "Admitted to LaGuardia with a PI score of 1-50; must commit to intensive schedule", reasons: ["Individual advisement and planning", "Meet proficiency milestones in one semester", "Pathway to ASAP"], email: "CUNYStart@lagcc.cuny.edu", location: "C-415", phone: "718-482-5137", other: "CUNY Start: $75 tuition (daytime). Math Start: $35 tuition (day and evening)." },
+  { cat: "Other Advising & Support", name: "Career Start", oneliner: "Math prep plus interactive career exploration workshops. Tuition waived.", services: "A unique Math Start experience combining math proficiency prep with interactive career exploration workshops led by faculty. Benefits may include Omni Card, stipend, lunch voucher, and backpack with supplies (contingent on funding).", eligibility: "Students who are not math proficient", reasons: [], email: "", location: "", phone: "", other: "Tuition waived. Daytime schedule." },
+
+  // ═══ ACADEMIC PROGRAMS & SUPPORTS ═══
+  { cat: "Academic Programs & Supports", name: "Credit for Prior Learning (CPL)", oneliner: "Earn college credit for learning gained through work, military, certifications, or training.", services: "Allows students to earn credit for college-level learning gained outside the classroom — work experience, military training, certifications (CLEP, AP, IB), and professional training programs. Must apply, be admitted, enroll, declare a major, and complete the CPL inquiry form.", eligibility: "Admitted and enrolled LaGuardia students with a declared program of study", reasons: ["Learn if prior experience qualifies for credit", "Understand eligibility and process", "Access the CPL inquiry form"], email: "cpl@lagcc.cuny.edu", location: "M-142", phone: "718-482-5753" },
+  { cat: "Academic Programs & Supports", name: "Global and Experiential Learning (GEL)", oneliner: "Study abroad, experiential learning, and the LaGuardia Humanitarian Initiative.", services: "Support for study abroad opportunities and scholarship applications. Houses the LaGuardia Humanitarian Initiative (LHI) — exploring global issues through UN Sustainable Development Goals with career development, internships, and community engagement. Facilitates experiential learning connecting classroom theory with real-world experiences.", eligibility: "All LaGuardia students; U.S. citizens for Critical Language Scholarship; Pell Grant for Gilman", reasons: ["Experiential learning opportunities", "Global competency programs", "Study abroad and scholarship guidance"], email: "", location: "", phone: "" },
+  { cat: "Academic Programs & Supports", name: "Phi Theta Kappa (PTK)", oneliner: "Honor society with scholarships, networking, leadership, and experiential learning.", services: "Scholarship opportunities, networking activities, extracurricular research, leadership roles, and experiential learning through the Honors in Action Project and College Project. Access to exclusive transfer scholarships.", eligibility: "Invited at 3.5 GPA + 12 credits; all students welcome at events as provisional members", reasons: ["Learn what PTK is and how to join", "Get involved in activities and events", "Transfer scholarship opportunities"], email: "", location: "", phone: "" },
+
+  // ═══ ENROLLMENT ═══
+  { cat: "Enrollment", name: "Admissions", oneliner: "Apply to LaGuardia, check application status, and get admission support.", services: "Application processing, admission decisions, and enrollment guidance for new students.", eligibility: "Prospective and newly admitted students", reasons: [], email: "Admissions@lagcc.cuny.edu", location: "C-102", phone: "718-482-7206" },
+  { cat: "Enrollment", name: "ID Office", oneliner: "Get or replace your LaGuardia student ID card.", services: "Student ID card issuance and replacement.", eligibility: "All students", reasons: [], email: "idoffice@lagcc.cuny.edu", location: "C-115", phone: "718-482-5554" },
+  { cat: "Enrollment", name: "Registrar", oneliner: "Academic records, transcripts, registration, and graduation certification.", services: "Student academic records, FERPA rights, registration, graduation certification, degree completion support, and satisfactory academic progress monitoring.", eligibility: "All students", reasons: ["Academic records and transcripts", "Residency and personal info updates", "Degree requirement questions"], email: "registrar@lagcc.cuny.edu", location: "C-107", phone: "718-482-5308" },
+  { cat: "Enrollment", name: "Registration Lab (C-126)", oneliner: "In-person help with registration, class changes, and enrollment — M-Th, 9am-5pm.", services: "Add/drop/swap classes, change of major, transcripts, enrollment verification, academic standing appeals, residency questions, CUNYfirst help, readmission/reinstatement, e-Permit, and more.", eligibility: "All students", reasons: ["Class add/drop/swap/withdraw", "Registration transactions", "CUNYfirst help"], email: "", location: "C-126", phone: "" },
+  { cat: "Enrollment", name: "Virtual One Stop", oneliner: "One Zoom link for Admissions, Registrar, Financial Aid, Testing, and more — Fridays 10am-3pm.", services: "Centralized Zoom entry point for Admissions, Transfer Credit Evaluation, International Student Services, Financial Aid, Registrar, Testing, and Student Information Center. One-on-one support and referrals.", eligibility: "All students (prospective, admitted, current, and former)", reasons: ["Single virtual entry point for enrollment offices", "One-on-one support and referrals", "Open on Fridays and during holidays"], email: "", location: "Virtual (Zoom)", phone: "" },
+  { cat: "Enrollment", name: "Testing", oneliner: "Placement tests for English, math, and ESL proficiency.", services: "English/writing placement, Accuplacer ESL, CUNY Proficiency Index for English and math, transfer student testing requirements, and ESL placement resources.", eligibility: "All students", reasons: ["Schedule a placement test or writing test"], email: "testing@lagcc.cuny.edu", location: "C-460", phone: "718-482-5146" },
+  { cat: "Enrollment", name: "Transfer Credit-in Evaluation", oneliner: "Get prior credits evaluated and explore transfer options to four-year colleges.", services: "Credit evaluation for transferring to LaGuardia, transfer advising, regular transfer events with four-year college representatives, and online transfer navigation resources.", eligibility: "All students", reasons: ["Credit evaluation", "Transferring to a four-year college", "Transfer events and navigation"], email: "creditevaluation@lagcc.cuny.edu", location: "", phone: "" },
+
+  // ═══ FINANCIAL AID / FINANCIAL NEEDS ═══
+  { cat: "Financial Aid", name: "Student Financial Services", oneliner: "FAFSA, TAP, grants, loans, work-study, and merit scholarships.", services: "Helps students pay for tuition, fees, books, and personal expenses. Processes FAFSA and TAP applications, determines eligibility, awards and disburses financial aid, and provides guidance on maintaining eligibility and satisfactory academic progress.", eligibility: "All enrolled students in eligible programs. DACA students encouraged to contact for eligibility. F-1/undocumented students not eligible for federal/state aid.", reasons: [], email: "financialaid@lagcc.cuny.edu", location: "C-107", phone: "718-482-5242" },
+  { cat: "Financial Aid", name: "LaGuardia CARES", oneliner: "Emergency aid for tuition, housing, food, transportation — so you can stay in school.", services: "Non-academic services to remove barriers: emergency financial assistance, food pantry, healthcare/insurance guidance, housing and transportation help, and referrals to external agencies. Offered on a case-by-case basis.", eligibility: "All enrolled students (full-time and part-time, matriculated and non-matriculated)", reasons: ["Emergency assistance", "Food pantry", "Housing and transportation"], email: "laguardiacare@lagcc.cuny.edu", location: "C-235", phone: "718-482-5135" },
+  { cat: "Financial Aid", name: "Foundation Scholarships", oneliner: "Named scholarships — some open to students without federal aid eligibility.", services: "Scholarship funding for tuition and education expenses. Administers named scholarships and special funds, including awards for students not eligible for federal aid. Manages applications, eligibility review, interviews, and disbursement.", eligibility: "3.5 GPA, 12+ credits, mostly full-time. Some open regardless of citizenship or federal aid eligibility. International students may be eligible — coordinate with International Student Services.", reasons: [], email: "foundationscholarship@lagcc.cuny.edu", location: "E-511", phone: "718-482-5040" },
+  { cat: "Financial Aid", name: "Bursar", oneliner: "Tuition bills, payment plans, residency rates, and 1098-T tax forms.", services: "Tuition rates (in-state vs. out-of-state), enrollment status, residency requirements, fee details, parking fees, 1098-T tax forms, tuition liability appeals, payment options (credit/debit, e-check, Apple Pay, Nelnet payment plans), and tuition due dates.", eligibility: "All students", reasons: ["Understanding your tuition bill", "Tuition unit breakdown questions", "Payment options and plans"], email: "bursar@lagcc.cuny.edu", location: "C-110", phone: "718-482-7226" },
+  { cat: "Financial Aid", name: "Emergency Aid", oneliner: "Emergency tuition, housing, and transportation assistance through LaGuardia CARES.", services: "Emergency tuition, housing, and transportation aid provided by LaGuardia CARES.", eligibility: "Matriculated and non-matriculated students", reasons: [], email: "", location: "", phone: "" },
+
+  // ═══ HEALTH, WELLNESS AND OTHER NEEDS ═══
+  { cat: "Health & Wellness", name: "Wellness Center (Counseling)", oneliner: "Free counseling for stress, anxiety, and depression. Crisis support available.", services: "Individual counseling for stress, anxiety, depression, and other concerns. Crisis support for urgent situations. Workshops on mindfulness, stress management, and coping skills. Mental health trainings. Basic health guidance and referrals. Peer mentorship. Togetherall online community. Lactation rooms. Support for neurodiverse students.", eligibility: "Enrolled students (some services available to faculty, staff, and student-parents)", reasons: ["Mental health concerns", "Stress and academic pressure", "Life transitions and relationship challenges"], email: "wellnesscenter@lagcc.cuny.edu", location: "C-249", phone: "718-482-5471" },
+  { cat: "Health & Wellness", name: "Health Services Center", oneliner: "On-campus health testing, nutrition advising, PrEP consultations, and more.", services: "Blood pressure, glucose, and cholesterol testing. Nutrition and fitness advising. Mental health counseling. HIV, STI testing. PrEP and PEP consultations. Smoking cessation. Help with alcohol/drug use. Domestic violence and assault support.", eligibility: "Everyone — LaGuardia's health services are inclusive of all", reasons: [], email: "health-center@lagcc.cuny.edu", location: "MB-40", phone: "718-482-5280" },
+  { cat: "Health & Wellness", name: "Office of Accessibility", oneliner: "Accommodations for disabilities, chronic health issues, pregnancy, and injuries.", services: "Testing accommodations, note-taking assistance, alternate textbook formats, furniture and room accommodations, assistive technology, and hearing accommodations.", eligibility: "Students with physical/learning disabilities, chronic health issues, temporary injuries, difficult pregnancy, or other conditions", reasons: [], email: "OSD@lagcc.cuny.edu", location: "M-102", phone: "718-482-5279" },
+  { cat: "Health & Wellness", name: "Early Childhood Learning Center", oneliner: "Childcare for ages 6 months to 5 years, plus afterschool for ages 5-12.", services: "Full-day and extended-day childcare, afterschool program, weekend options, holiday and summer camp.", eligibility: "Student parents", reasons: ["Childcare", "Internship and employment opportunities"], email: "", location: "MB-09", phone: "718-482-5295" },
+  { cat: "Health & Wellness", name: "Student Parent Initiative", oneliner: "Support network, events, and ongoing student-parent club.", services: "Support network for student parents. Offers events, programs, and an ongoing Student-Parent club.", eligibility: "Student parents", reasons: [], email: "", location: "", phone: "" },
+  { cat: "Health & Wellness", name: "Women's Center & LGBTQ+ Hub", oneliner: "Safe space, resources, advocacy, hygiene products, and community events.", services: "Women's and LGBTQ+ rights advocacy, gender equity, domestic violence and sexual assault education, reproductive education, healthy relationships, leadership and mentoring, mindfulness and yoga. Provides hygiene products and community connections.", eligibility: "Open to all students", reasons: ["Personal and group support", "Assistance with personal needs (hygiene products)", "Community through events and partners"], email: "womencenter@lagcc.cuny.edu", location: "MB-08", phone: "718-482-5188" },
+
+  // ═══ CAMPUS LIFE ═══
+  { cat: "Campus Life", name: "Campus Life", oneliner: "Student clubs, campus events, G.R.A.C.E. Leadership, and ways to get involved.", services: "Student clubs, campus events, disaster relief efforts, and G.R.A.C.E. Leadership Program. Helps students get involved, connect, and build academic and professional skills.", eligibility: "All LaGuardia students", reasons: ["Leadership and development opportunities", "Joining or starting a club", "SGA tutoring lab"], email: "campuslife@lagcc.cuny.edu", location: "M-115", phone: "718-482-5190" },
+  { cat: "Campus Life", name: "Casa de las Américas", oneliner: "Academic and career support centered on Latinx students — open and welcoming to all.", services: "Builds connections and partnerships (ACE, study abroad, research). Career seminars, mentoring, community space for students to relax, have lunch, and connect.", eligibility: "All students welcome; centered on Latinx community, undocumented, LGBTQIA+, Afro-Latin, Indigenous people", reasons: ["Space to relax and connect", "Career seminars and skills", "Navigating school with mentors and peers"], email: "", location: "", phone: "" },
+  { cat: "Campus Life", name: "Student Government Association (SGA)", oneliner: "The student voice to college administration, CUNY, and the public.", services: "Represents all students. Promotes academic freedom, student rights, and general welfare. Increases student interest in educational, social, and cultural affairs.", eligibility: "All students eligible to vote; to run: 2.5-3.2 GPA, 6+ credits, good standing", reasons: [], email: "", location: "", phone: "" },
+  { cat: "Campus Life", name: "Student Clubs", oneliner: "50+ clubs for academic, social, and cultural interests — or start your own.", services: "Clubs promote academic, social, or cultural interests. Opportunities to expand networks, build communication and organizational skills, and grow as a leader.", eligibility: "Any student can join or start a club (need a faculty/staff mentor and officers)", reasons: [], email: "", location: "", phone: "" },
+  { cat: "Campus Life", name: "Student Advocacy / Student Concern Form", oneliner: "Voice concerns about faculty, grades, or other issues — staff mediate and help resolve.", services: "Student Affairs provides resources, mediation, and resolution for student concerns. Any student can complete the Student Concern Form.", eligibility: "All LaGuardia students", reasons: ["Concerns about faculty treatment", "Concerns about grades", "Concerns related to the Bursar"], email: "", location: "", phone: "" },
+  { cat: "Campus Life", name: "Aquatics Center (Pool)", oneliner: "Swim lessons, lap swim, and open swimming for all ages.", services: "Private and group swim lessons (beginner to club level), lap swim, open swimming sessions. Free for full-time LAGCC students.", eligibility: "Open to all ages; free for full-time LAGCC students; admission fee for non-students", reasons: ["Free swim classes for students", "Free walk-in lap swimming Mon-Sat", "Summer programs for children and adults"], email: "", location: "", phone: "" },
+  { cat: "Campus Life", name: "Athletics & Recreation (Gym)", oneliner: "Free gym, fitness center, basketball, soccer, and fitness classes for students.", services: "Sports gymnasium, fitness center, and aquatics center open year-round. Free volleyball Wednesdays, soccer Wed/Fri, basketball Tuesdays. Free fitness classes Mon/Wed.", eligibility: "Free for LaGuardia degree students with valid ID; faculty/staff for membership fee; community welcome", reasons: ["Exercise and fitness (free for students)", "Basketball, soccer, and sports", "Free fitness classes Mon/Wed"], email: "", location: "", phone: "" },
+
+  // ═══ CAREER ═══
+  { cat: "Career", name: "Career Services (CCPD)", oneliner: "Resume help, interview prep, internships, job search, and Handshake access.", services: "Resume and cover letter reviews, interview preparation, job and internship search assistance, career exploration. Access to Handshake, Career Coach, Vault, and Interstride. Workshops and employer events.", eligibility: "All enrolled students and alumni. SOAR: 6+ credits, 2.5 GPA, U.S. work authorization. Elmezzi: 6+ credits, 2.5 GPA, Queens residency. CUNY Career Launch: 7-week paid summer internship at $20/hr.", reasons: [], email: "career@lagcc.cuny.edu", location: "B-114", phone: "718-482-5235" },
+  { cat: "Career", name: "Adult & Continuing Education (ACE)", oneliner: "Non-credit career training, ESL, high school equivalency, and workforce programs.", services: "Career and professional programs (healthcare, tech, finance, construction), ESL courses, high school equivalency prep, CUNY Fatherhood Academy, veterans workforce initiatives, youth employment programs (SYEP, Train & Earn), and small business support (SBDC, Goldman Sachs 10k).", eligibility: "Adults, NYC residents, job seekers, ESL learners, small business owners, veterans, and youth — varies by program", reasons: ["Finding a training that leads to a job", "Career placement options", "Free trainings and scholarships"], email: "ACEreg@lagcc.cuny.edu", location: "C-223", phone: "718-482-7244" },
+  { cat: "Career", name: "Pre-Employment Transition Services", oneliner: "Career counseling and paid internships for students with disabilities (age 22 and under).", services: "Career exploration counseling, work-based learning (paid internships), enrollment counseling, workplace readiness training, and instruction in self-advocacy.", eligibility: "Students 22 and under with a documented disability affecting employment, not receiving ACCES-VR services", reasons: ["Referred by Office of Accessibility", "Interest in internship", "Coaching and academic support"], email: "", location: "", phone: "", other: "Staff in the Neurodiversity Office, CCPD, and Office of Accessibility. Documentation: 504 plan, IEP, doctor's letter, etc." },
+
+  // ═══ ACADEMIC DEPARTMENTS ═══
+  { cat: "Academic Departments", name: "Business & Technology", oneliner: "Programs in business administration, accounting, computer science, and more.", services: "", eligibility: "", reasons: [], email: "BizTech@lagcc.cuny.edu", location: "B-327", phone: "718-482-5600" },
+  { cat: "Academic Departments", name: "Community Health & Wellness", oneliner: "Human services, nutrition, culinary management, public health, and therapeutic recreation.", services: "Scholarships and funding for department programs. Internship opportunities and transfer guidance. Community engagement and volunteer opportunities.", eligibility: "", reasons: ["Explore programs and find the right major", "Career paths, skills, and certifications", "Advising, prerequisites, and requirements"], email: "CHW@lagcc.cuny.edu", location: "E-300", phone: "718-482-5110" },
+  { cat: "Academic Departments", name: "Education & Language Acquisition", oneliner: "Teacher education, bilingual education, and language learning programs.", services: "", eligibility: "", reasons: [], email: "ELA@lagcc.cuny.edu", location: "B-234", phone: "718-482-5626" },
+  { cat: "Academic Departments", name: "English", oneliner: "English composition, literature, and writing courses.", services: "", eligibility: "", reasons: [], email: "EnglishDept@lagcc.cuny.edu", location: "E-103", phone: "718-482-5656" },
+  { cat: "Academic Departments", name: "Health Sciences", oneliner: "Nursing, physical therapy, occupational therapy, and other health programs.", services: "", eligibility: "", reasons: [], email: "HealthSci@lagcc.cuny.edu", location: "E-300", phone: "718-482-5740" },
+  { cat: "Academic Departments", name: "Humanities", oneliner: "Philosophy, history, communication studies, and interdisciplinary humanities.", services: "", eligibility: "", reasons: [], email: "humdep@lagcc.cuny.edu", location: "C-745", phone: "718-482-5690" },
+  { cat: "Academic Departments", name: "Liberal Arts", oneliner: "Liberal arts, social work, and related transfer pathways.", services: "", eligibility: "", reasons: [], email: "LiberalArts@Lagcc.cuny.edu", location: "M-412", phone: "718-482-5420" },
+  { cat: "Academic Departments", name: "Library", oneliner: "Research help, course reserves, study spaces, and technology access.", services: "", eligibility: "", reasons: [], email: "refhelp@lagcc.cuny.edu", location: "E-101", phone: "718-482-5426" },
+  { cat: "Academic Departments", name: "Math, Engineering & Computer Science", oneliner: "Math, engineering, and CS programs — in-house advisors for engineering and CS.", services: "In-house Engineering and CS advisors. Hangout area for students to connect with professors. Override assistance for class enrollment.", eligibility: "", reasons: ["Enroll or swap a class (overrides)", "Talk to engineering/CS advisors", "Office hours with professors"], email: "mec_help@lagcc.cuny.edu", location: "E-218", phone: "718-482-5710" },
+  { cat: "Academic Departments", name: "Natural Sciences", oneliner: "Biology, chemistry, physics, and environmental science programs.", services: "", eligibility: "", reasons: [], email: "naturalsci@lagcc.cuny.edu", location: "M-204", phone: "718-482-5940" },
+  { cat: "Academic Departments", name: "Social Sciences", oneliner: "Psychology, sociology, political science, economics, and criminal justice.", services: "", eligibility: "", reasons: [], email: "SocialSci@lagcc.cuny.edu", location: "C-459", phone: "718-482-5785" },
+
+  // ═══ TUTORING ═══
+  { cat: "Tutoring", name: "Writing Center", oneliner: "Help with essays, papers, and writing assignments across all courses.", services: "One-on-one writing tutoring for all subjects and skill levels.", eligibility: "All students", reasons: [], email: "", location: "B-200", phone: "" },
+  { cat: "Tutoring", name: "Math Tutoring Center", oneliner: "Tutoring for all math courses through Calculus III.", services: "Tutoring for all math courses.", eligibility: "All students", reasons: [], email: "", location: "MB-44", phone: "" },
+  { cat: "Tutoring", name: "Science Study Center", oneliner: "Tutoring for biology, chemistry, and physics courses.", services: "Tutoring for all biology, chemistry, and physics courses.", eligibility: "All students", reasons: [], email: "", location: "E-342", phone: "" },
+  { cat: "Tutoring", name: "ESL Lab", oneliner: "Tutoring for all ESL courses — practice English reading, writing, and speaking.", services: "Tutoring for all ESL courses.", eligibility: "ESL students", reasons: [], email: "", location: "B-233", phone: "" },
+  { cat: "Tutoring", name: "SGA Tutoring Lab", oneliner: "Student-run tutoring: math, chemistry, biology, psychology, economics, accounting, and English.", services: "One-to-one tutoring in math through Calculus III, all chemistry, Anatomy I & II, intro biology, psychology, macro/microeconomics, Accounting I & II, and English/writing.", eligibility: "All students", reasons: [], email: "", location: "M-165", phone: "" },
+  { cat: "Tutoring", name: "Anatomy & Physiology Lab", oneliner: "Tutoring for Anatomy and Physiology I and II.", services: "Tutoring for SCB 203 and SCB 204.", eligibility: "All students", reasons: [], email: "", location: "E-312", phone: "" },
+  { cat: "Tutoring", name: "Modern Language Lab", oneliner: "Tutoring for intro and intermediary language courses, including ASL.", services: "Tutoring for introductory and intermediary language courses, including American Sign Language.", eligibility: "All students", reasons: [], email: "", location: "B-206", phone: "" },
+  { cat: "Tutoring", name: "Reading Lab", oneliner: "Support for reading skill development.", services: "", eligibility: "All students", reasons: [], email: "", location: "E-114", phone: "" },
+  { cat: "Tutoring", name: "Speech Center", oneliner: "Help with speech and presentation skills.", services: "", eligibility: "All students", reasons: [], email: "", location: "C-216", phone: "" },
+  { cat: "Tutoring", name: "Accounting Lab", oneliner: "Tutoring support for accounting courses.", services: "", eligibility: "All students", reasons: [], email: "", location: "B-320", phone: "" },
+  { cat: "Tutoring", name: "ePortfolio Lab", oneliner: "Help building and maintaining your ePortfolio.", services: "", eligibility: "All students", reasons: [], email: "", location: "MB57", phone: "" },
+  { cat: "Tutoring", name: "FYS Lab", oneliner: "Support for First Year Seminar coursework.", services: "", eligibility: "All students", reasons: [], email: "", location: "C-447", phone: "" },
+  { cat: "Tutoring", name: "Student Technology Mentors", oneliner: "Peer help with technology, software, and digital tools.", services: "", eligibility: "All students", reasons: [], email: "", location: "B-216", phone: "" },
+
+  // ═══ TECHNOLOGY ═══
+  { cat: "Technology", name: "Student Technology Help Desk", oneliner: "Tech support for CUNYfirst, email, Wi-Fi, and other student technology.", services: "Technology support for students — troubleshoot issues with CUNYfirst, student email, Wi-Fi, and campus systems.", eligibility: "All students", reasons: [], email: "", location: "B-127", phone: "718-482-6117" },
+  { cat: "Technology", name: "Brightspace Help Desk", oneliner: "Help with LaGuardia's Brightspace online learning platform.", services: "Support for navigating and using Brightspace (LaGuardia's learning management system).", eligibility: "All students", reasons: [], email: "", location: "", phone: "" },
+  { cat: "Technology", name: "Navigate", oneliner: "LaGuardia's student success platform for advising, scheduling, and resource connections.", services: "Student success platform used for advising appointments, academic planning, and connecting to resources.", eligibility: "All students", reasons: [], email: "", location: "", phone: "" }
+];
+
+// ── Build category list ──
+var cats = [];
+resources.forEach(function(r) { if (cats.indexOf(r.cat) === -1) cats.push(r.cat); });
+
+// ── Render tabs ──
+var tabsEl = document.getElementById('catTabs');
+var allTab = document.createElement('div');
+allTab.className = 'cat-tab active';
+allTab.setAttribute('data-cat', 'all');
+allTab.textContent = 'All';
+tabsEl.appendChild(allTab);
+cats.forEach(function(c) {
+  var t = document.createElement('div');
+  t.className = 'cat-tab';
+  t.setAttribute('data-cat', c);
+  t.textContent = c;
+  tabsEl.appendChild(t);
+});
+
+// ── Color map for dots ──
+var dotColors = {
+  "Advising": "#003366",
+  "Other Advising & Support": "#534AB7",
+  "Academic Programs & Supports": "#003366",
+  "Enrollment": "#BA7517",
+  "Financial Aid": "#C8102E",
+  "Health & Wellness": "#0F6E56",
+  "Campus Life": "#D4537E",
+  "Career": "#534AB7",
+  "Academic Departments": "#003366",
+  "Tutoring": "#003366",
+  "Technology": "#555"
+};
+
+var activeCat = 'all';
+var searchTerm = '';
+var activeNeed = null; // tracks active "I need help" filter
+
+// ── Needs filter mappings ──
+var needsConfig = {
+  paying: {
+    label: "Paying for school",
+    filter: function(r) { return r.cat === "Financial Aid"; }
+  },
+  emergency: {
+    label: "Emergency financial assistance",
+    filter: function(r) { return r.name === "LaGuardia CARES" || r.name === "Emergency Aid"; }
+  },
+  basics: {
+    label: "Food, housing, or public benefits",
+    filter: function(r) { return r.name === "LaGuardia CARES"; }
+  },
+  struggling: {
+    label: "Struggling in a class",
+    filter: function(r) { return r.cat === "Tutoring"; }
+  },
+  stressed: {
+    label: "Stressed or need someone to talk to",
+    filter: function(r) { return r.name === "Wellness Center (Counseling)"; }
+  },
+  career: {
+    label: "Jobs and internships",
+    filter: function(r) { return r.name === "Career Services (CCPD)"; }
+  },
+  advising: {
+    label: "Advising and registration",
+    filter: function(r) { return r.cat === "Advising" || r.name === "Registration Lab (C-126)"; }
+  }
+};
+
+function makeContactBar(r) {
+  var pills = [];
+  if (r.email) pills.push('<span class="contact-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4l-10 8L2 4"/></svg><a href="mailto:' + r.email + '">' + r.email + '</a></span>');
+  if (r.location) pills.push('<span class="contact-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + r.location + '</span>');
+  if (r.phone) pills.push('<span class="contact-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' + r.phone + '</span>');
+  return pills.length ? '<div class="contact-bar">' + pills.join('') + '</div>' : '';
+}
+
+function makeHeaderContact(r) {
+  var bits = [];
+  if (r.location) bits.push('<span class="hc-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + r.location + '</span>');
+  if (r.phone) bits.push('<span class="hc-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' + r.phone + '</span>');
+  if (r.email) bits.push('<span class="hc-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4l-10 8L2 4"/></svg><a href="mailto:' + r.email + '">' + r.email + '</a></span>');
+  return bits.length ? '<div class="header-contact">' + bits.join('<span class="hc-sep">·</span>') + '</div>' : '';
+}
+
+function renderList() {
+  var st = searchTerm.toLowerCase();
+  var filtered = resources.filter(function(r) {
+    // If a needs filter is active, use that instead of category
+    if (activeNeed && needsConfig[activeNeed]) {
+      var needMatch = needsConfig[activeNeed].filter(r);
+      if (!needMatch) return false;
+      if (!st) return true;
+    } else {
+      var catMatch = activeCat === 'all' || r.cat === activeCat;
+      if (!catMatch) return false;
+    }
+    if (!st) return true;
+    return (r.name.toLowerCase().indexOf(st) !== -1 ||
+            r.oneliner.toLowerCase().indexOf(st) !== -1 ||
+            r.services.toLowerCase().indexOf(st) !== -1 ||
+            r.cat.toLowerCase().indexOf(st) !== -1 ||
+            (r.eligibility && r.eligibility.toLowerCase().indexOf(st) !== -1));
+  });
+
+  document.getElementById('resultCount').textContent = filtered.length + ' resource' + (filtered.length !== 1 ? 's' : '') + (activeCat !== 'all' ? ' in ' + activeCat : '');
+
+  var list = document.getElementById('resourceList');
+  list.innerHTML = '';
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-results">No resources found. Try a different search term or category.</div>';
+    return;
+  }
+
+  // Group by category when in "All" mode, no search active, and no needs filter
+  var showGroups = (activeCat === 'all' && !st && !activeNeed);
+  var lastCat = '';
+
+  filtered.forEach(function(r) {
+    // Insert category group header when category changes
+    if (showGroups && r.cat !== lastCat) {
+      lastCat = r.cat;
+      var catCount = filtered.filter(function(x) { return x.cat === r.cat; }).length;
+      var groupDiv = document.createElement('div');
+      groupDiv.className = 'cat-group-header';
+      var barColor = dotColors[r.cat] || '#999';
+      groupDiv.innerHTML = '<div class="cat-group-bar" style="background:' + barColor + '"></div><span class="cat-group-label">' + r.cat + '<span class="cat-group-count"> (' + catCount + ')</span></span>';
+      list.appendChild(groupDiv);
+    }
+
+    var div = document.createElement('div');
+    div.className = 'res-item';
+    div.style.borderLeftColor = dotColors[r.cat] || '#999';
+
+    var dotColor = dotColors[r.cat] || '#999';
+    var contactHtml = makeContactBar(r);
+    var headerContactHtml = makeHeaderContact(r);
+    var reasonsHtml = r.reasons.length ? '<div class="res-section"><div class="res-section-title">Top reasons students visit</div><div class="reason-pills">' + r.reasons.map(function(x) { return '<span class="reason-pill">' + x + '</span>'; }).join('') + '</div></div>' : '';
+    var servicesHtml = r.services ? '<div class="res-section"><div class="res-section-title">Services</div><div class="res-section-text">' + r.services + '</div></div>' : '';
+
+    // Hide eligibility if blank or generic
+    var genericElig = ['', 'all students', 'everyone', 'open to all students', 'all lagcc students', 'all laguardia students', 'enrolled students', 'all enrolled students', "it's open to all students", "laguardia's health services are inclusive of everyone.", "laguardia's health services are inclusive of everyone"];
+    var showElig = r.eligibility && genericElig.indexOf(r.eligibility.toLowerCase().trim()) === -1;
+    var eligHtml = showElig ? '<div class="res-section"><div class="res-section-title">Eligibility</div><div class="res-section-text">' + r.eligibility + '</div></div>' : '';
+    var otherHtml = r.other ? '<div class="res-section"><div class="res-section-title">Good to know</div><div class="res-section-text">' + r.other + '</div></div>' : '';
+
+    var hasBody = servicesHtml || eligHtml || reasonsHtml || otherHtml;
+
+    div.innerHTML =
+      '<div class="res-header">' +
+        '<div class="cat-dot" style="background:' + dotColor + '"></div>' +
+        '<div class="res-info">' +
+          '<div class="res-name">' + r.name + '</div>' +
+          '<div class="res-oneliner">' + r.oneliner + '</div>' +
+          headerContactHtml +
+        '</div>' +
+        (hasBody ? '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>' : '') +
+      '</div>' +
+      (hasBody ? '<div class="res-body">' + servicesHtml + eligHtml + reasonsHtml + otherHtml + '</div>' : '');
+
+    if (hasBody) {
+      div.querySelector('.res-header').addEventListener('click', function() {
+        div.classList.toggle('open');
+      });
+      // Auto-expand when needs filter shows a small number of results
+      if (activeNeed && filtered.length <= 3) {
+        div.classList.add('open');
+      }
+    }
+
+    list.appendChild(div);
+  });
+}
+
+// Tab clicks are handled in the needs section below
+
+// Search
+document.getElementById('searchInput').addEventListener('input', function(e) {
+  searchTerm = e.target.value.trim();
+  // Clear needs filter when searching
+  if (searchTerm) clearNeedFilter(true);
+  renderList();
+});
+
+// ── Needs buttons ──
+function clearNeedFilter(skipRender) {
+  activeNeed = null;
+  document.querySelectorAll('.need-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('filterBanner').classList.remove('visible');
+  // Reset tabs to "All"
+  document.querySelectorAll('.cat-tab').forEach(function(t) { t.classList.remove('active'); });
+  var allTabEl = document.querySelector('.cat-tab[data-cat="all"]');
+  if (allTabEl) allTabEl.classList.add('active');
+  activeCat = 'all';
+  if (!skipRender) renderList();
+}
+
+document.getElementById('needsGrid').addEventListener('click', function(e) {
+  var btn = e.target.closest('.need-btn');
+  if (!btn) return;
+  var need = btn.getAttribute('data-need');
+
+  // Toggle off if already active
+  if (activeNeed === need) {
+    clearNeedFilter();
+    return;
+  }
+
+  // Activate this need
+  activeNeed = need;
+  document.querySelectorAll('.need-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+
+  // Clear category tabs and search
+  document.querySelectorAll('.cat-tab').forEach(function(t) { t.classList.remove('active'); });
+  activeCat = 'all';
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+
+  // Show filter banner
+  var banner = document.getElementById('filterBanner');
+  document.getElementById('filterLabel').textContent = needsConfig[need].label;
+  banner.classList.add('visible');
+
+  renderList();
+
+  // Scroll to results
+  document.getElementById('resultCount').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.getElementById('clearFilter').addEventListener('click', function() {
+  clearNeedFilter();
+});
+
+// Also clear needs filter when a category tab is clicked
+tabsEl.addEventListener('click', function(e) {
+  var tab = e.target.closest('.cat-tab');
+  if (!tab) return;
+  // Clear needs filter
+  activeNeed = null;
+  document.querySelectorAll('.need-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('filterBanner').classList.remove('visible');
+  // Normal tab behavior
+  document.querySelectorAll('.cat-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  activeCat = tab.getAttribute('data-cat');
+  renderList();
+});
+
+renderList();
+</script>
+</body>
+</html>
